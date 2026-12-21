@@ -37,8 +37,8 @@
   textarea { width: 100%; min-height: 120px; border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px; font-size: 13px; font-family: inherit; resize: vertical; color: var(--text); background: var(--bg); outline: none; transition: border-color 0.2s; }
   textarea:focus { border-color: var(--purple); background: var(--surface); }
   .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
-  input[type=text], input[type=password] { width: 100%; border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; font-family: inherit; color: var(--text); background: var(--bg); outline: none; transition: border-color 0.2s; }
-  input:focus { border-color: var(--purple); background: var(--surface); }
+  input[type=text], input[type=password], select { width: 100%; border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; font-family: inherit; color: var(--text); background: var(--bg); outline: none; transition: border-color 0.2s; }
+  input:focus, select:focus { border-color: var(--purple); background: var(--surface); }
   label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; }
   .btn { padding: 10px 24px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; }
   .btn-primary { background: var(--purple); color: white; }
@@ -137,8 +137,29 @@
 
     <div class="input-row" style="margin-top:1rem">
       <div>
-        <label>HuggingFace API Key</label>
-        <input type="password" id="api-key" placeholder="hf_...">
+        <label>LLM Provider Quick-Fill</label>
+        <select id="provider" onchange="onProviderChange()">
+          <option value="gemini">Google Gemini Flash (Free Tier)</option>
+          <option value="groq">GroqCloud (Free Tier)</option>
+          <option value="ollama">Ollama (Local)</option>
+          <option value="custom">Custom / From .env</option>
+        </select>
+      </div>
+      <div>
+        <label>Model</label>
+        <input type="text" id="model-name" placeholder="gemini-2.5-flash (or .env LLM_MODEL)">
+      </div>
+    </div>
+
+    <div style="margin-bottom:1rem">
+      <label>Base URL <span style="color:var(--hint)">(leave blank to use .env LLM_BASE_URL)</span></label>
+      <input type="text" id="base-url" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/">
+    </div>
+
+    <div class="input-row">
+      <div>
+        <label>API Key <span style="color:var(--hint)">(optional if set in .env or local)</span></label>
+        <input type="password" id="api-key" placeholder="AIza... / gsk_... (or .env LLM_API_KEY)">
       </div>
       <div style="display:flex;align-items:flex-end">
         <button class="btn btn-primary" id="analyze-btn" onclick="analyze()" style="width:100%">Analyze Resumes</button>
@@ -222,13 +243,29 @@ function gradeClass(g) {
 }
 function rankClass(r) { return r === 1 ? 'gold' : r === 2 ? 'silver' : r === 3 ? 'bronze' : '' }
 
+const PROVIDER_DEFAULTS = {
+  gemini: { url: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-2.5-flash' },
+  groq: { url: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
+  ollama: { url: 'http://localhost:11434/v1', model: 'llama3.2' },
+  custom: { url: '', model: '' }
+}
+
+function onProviderChange() {
+  const preset = PROVIDER_DEFAULTS[document.getElementById('provider').value] || PROVIDER_DEFAULTS.custom
+  document.getElementById('base-url').value = preset.url
+  document.getElementById('model-name').value = preset.model
+}
+
+onProviderChange()
+
 async function analyze() {
   const jobDesc = document.getElementById('job-desc').value.trim()
   const apiKey = document.getElementById('api-key').value.trim()
+  const modelName = document.getElementById('model-name').value.trim()
+  const baseUrl = document.getElementById('base-url').value.trim()
 
   if (!selectedFiles.length) return showError('Please upload at least one resume.')
   if (!jobDesc) return showError('Please enter a job description.')
-  if (!apiKey) return showError('Please enter your HuggingFace API key.')
 
   document.getElementById('error-box').innerHTML = ''
   document.getElementById('analyze-btn').disabled = true
@@ -244,6 +281,8 @@ async function analyze() {
       formData.append('file', selectedFiles[0])
       formData.append('job_description', jobDesc)
       formData.append('api_key', apiKey)
+      formData.append('model', modelName)
+      formData.append('base_url', baseUrl)
 
       const res = await fetch('/api/v1/parse', { method: 'POST', body: formData })
       const text = await res.text()
@@ -258,6 +297,8 @@ async function analyze() {
       selectedFiles.forEach(f => formData.append('files', f))
       formData.append('job_description', jobDesc)
       formData.append('api_key', apiKey)
+      formData.append('model', modelName)
+      formData.append('base_url', baseUrl)
 
       const res = await fetch('/api/v1/parse/batch', { method: 'POST', body: formData })
       const text = await res.text()

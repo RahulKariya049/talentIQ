@@ -1,18 +1,16 @@
 import json
 import re
-from huggingface_hub import InferenceClient
+
+from agents.llm import ask_llm
 
 
 def match_candidate_to_job(
     candidate_profile: dict,
     job_description: str,
     normalized_skills: dict,
-    hf_api_key: str
+    llm_opts: dict | str | None = None
 ) -> dict:
-    client = InferenceClient(
-        model="meta-llama/Llama-3.3-70B-Instruct",
-        token=hf_api_key
-    )
+    opts = {"api_key": llm_opts} if isinstance(llm_opts, str) else (llm_opts or {})
 
     name = candidate_profile.get("name", "Candidate")
     skills = normalized_skills.get("normalized_skills", [])
@@ -67,14 +65,7 @@ Scoring rules:
 - Consider experience depth, not just skill presence
 - Return only JSON, no explanation:"""
 
-    response = client.chat_completion(
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=1024,
-    )
-    response_text = response.choices[0].message.content.strip()
-    response_text = re.sub(r"```json\s*", "", response_text)
-    response_text = re.sub(r"```\s*", "", response_text)
-    response_text = response_text.strip()
+    response_text = ask_llm(prompt, max_tokens=1024, **opts)
 
     try:
         result = json.loads(response_text)

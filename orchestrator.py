@@ -7,9 +7,10 @@ from agents.matcher import match_candidate_to_job
 def run_pipeline(
     file_path: str,
     job_description: str,
-    hf_api_key: str,
+    llm_opts: dict | str | None = None,
     candidate_id: str = None
 ) -> dict:
+    opts = {"api_key": llm_opts} if isinstance(llm_opts, str) else (llm_opts or {})
     result = {
         "candidate_id": candidate_id or f"cand_{int(time.time())}",
         "file": file_path,
@@ -23,7 +24,7 @@ def run_pipeline(
 
     # Stage 1 — Parse
     try:
-        parsed = parse_resume(file_path, hf_api_key)
+        parsed = parse_resume(file_path, opts)
         if "error" in parsed:
             result["status"] = "partial"
             result["error"] = f"Parsing issue: {parsed['error']}"
@@ -39,13 +40,11 @@ def run_pipeline(
     # Stage 2 — Normalize
     try:
         raw_skills = parsed.get("skills", [])
-        for exp in parsed.get("experience", []):
-            pass
         for proj in parsed.get("projects", []):
             raw_skills += proj.get("technologies", [])
 
         raw_skills = list(set(raw_skills))
-        normalized = normalize_skills(raw_skills, hf_api_key)
+        normalized = normalize_skills(raw_skills, opts)
         result["stages"]["normalization"] = {"status": "success", "data": normalized}
     except Exception as e:
         result["status"] = "partial"
@@ -56,7 +55,7 @@ def run_pipeline(
     # Stage 3 — Match
     try:
         match_result = match_candidate_to_job(
-            parsed, job_description, normalized, hf_api_key
+            parsed, job_description, normalized, opts
         )
         result["stages"]["matching"] = {"status": "success", "data": match_result}
     except Exception as e:
@@ -94,12 +93,12 @@ def run_pipeline(
 def run_batch_pipeline(
     file_paths: list[str],
     job_description: str,
-    hf_api_key: str
+    llm_opts: dict | str | None = None
 ) -> dict:
     results = []
     for i, file_path in enumerate(file_paths):
         candidate_id = f"cand_{i+1:03d}"
-        result = run_pipeline(file_path, job_description, hf_api_key, candidate_id)
+        result = run_pipeline(file_path, job_description, llm_opts, candidate_id)
         if result.get("final"):
             results.append(result["final"])
 

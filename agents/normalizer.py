@@ -1,7 +1,7 @@
 import json
-import re
 from pathlib import Path
-from huggingface_hub import InferenceClient
+
+from agents.llm import ask_llm
 
 
 def load_taxonomy(taxonomy_path: str = None) -> dict:
@@ -23,9 +23,10 @@ def normalize_skill_local(skill: str, taxonomy: dict) -> str | None:
 
 def normalize_skills(
     raw_skills: list[str],
-    hf_api_key: str,
+    llm_opts: dict | str | None = None,
     taxonomy_path: str = None
 ) -> dict:
+    opts = {"api_key": llm_opts} if isinstance(llm_opts, str) else (llm_opts or {})
     taxonomy = load_taxonomy(taxonomy_path)
     normalized = []
     unknown = []
@@ -42,11 +43,6 @@ def normalize_skills(
             unknown.append(skill)
 
     if unknown:
-        client = InferenceClient(
-            model="meta-llama/Llama-3.3-70B-Instruct",
-            token=hf_api_key
-        )
-
         known_canonicals = list(taxonomy["canonical_skills"].keys())
 
         prompt = f"""You are a skill normalization expert. Map each skill below to its canonical name.
@@ -66,13 +62,7 @@ Example: {{"ReactJS": "React", "K8s": "Kubernetes", "cooking": null}}
 
 Return only the JSON, no explanation:"""
 
-        response = client.chat_completion(
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=1024,
-        )
-        response_text = response.choices[0].message.content.strip()
-        response_text = re.sub(r"```json\s*", "", response_text)
-        response_text = re.sub(r"```\s*", "", response_text)
+        response_text = ask_llm(prompt, max_tokens=1024, **opts)
 
         try:
             llm_mapping = json.loads(response_text)

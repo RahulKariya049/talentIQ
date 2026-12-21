@@ -1,7 +1,8 @@
 import json
 import re
-from huggingface_hub import InferenceClient
 from pathlib import Path
+
+from agents.llm import ask_llm
 
 try:
     import pdfplumber
@@ -46,11 +47,8 @@ def extract_text_from_file(file_path: str) -> str:
         raise ValueError(f"Unsupported file type: {suffix}. Supported: PDF, DOCX, TXT")
 
 
-def parse_resume(file_path: str, hf_api_key: str) -> dict:
-    client = InferenceClient(
-        model="meta-llama/Llama-3.3-70B-Instruct",
-        token=hf_api_key
-    )
+def parse_resume(file_path: str, llm_opts: dict | str | None = None) -> dict:
+    opts = {"api_key": llm_opts} if isinstance(llm_opts, str) else (llm_opts or {})
 
     raw_text = extract_text_from_file(file_path)
 
@@ -99,15 +97,7 @@ Return ONLY a valid JSON object with exactly this structure — no explanation, 
 Resume text:
 {raw_text[:4000]}"""
 
-    response = client.chat_completion(
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=1500,
-    )
-    response_text = response.choices[0].message.content.strip()
-
-    response_text = re.sub(r"```json\s*", "", response_text)
-    response_text = re.sub(r"```\s*", "", response_text)
-    response_text = response_text.strip()
+    response_text = ask_llm(prompt, max_tokens=1500, **opts)
 
     try:
         parsed = json.loads(response_text)

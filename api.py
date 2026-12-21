@@ -25,7 +25,6 @@ app.add_middleware(
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 DB_PATH = "talentiq.db"
-HF_API_KEY = os.environ.get("HF_API_KEY", "")
 
 
 def init_db():
@@ -101,15 +100,26 @@ async def serve_frontend():
     return FileResponse("frontend/index.html")
 
 
+def _build_llm_opts(api_key: str, model: str, base_url: str) -> dict:
+    resolved_url = base_url or os.environ.get("LLM_BASE_URL", "")
+    is_local = "localhost" in resolved_url or "127.0.0.1" in resolved_url
+    if not (api_key or os.environ.get("LLM_API_KEY") or is_local):
+        raise HTTPException(
+            status_code=400,
+            detail="LLM API key required (set LLM_API_KEY in .env/environment or enter it in the UI).",
+        )
+    return {"api_key": api_key, "model": model, "base_url": base_url}
+
+
 @app.post("/api/v1/parse")
 async def parse_single_resume(
     file: UploadFile = File(...),
     job_description: str = Form(...),
-    api_key: str = Form(default="")
+    api_key: str = Form(default=""),
+    model: str = Form(default=""),
+    base_url: str = Form(default=""),
 ):
-    hf_key = api_key or HF_API_KEY
-    if not hf_key:
-        raise HTTPException(status_code=400, detail="HuggingFace API key required")
+    llm_opts = _build_llm_opts(api_key, model, base_url)
 
     allowed = [".pdf", ".docx", ".txt"]
     suffix = Path(file.filename).suffix.lower()
@@ -129,7 +139,7 @@ async def parse_single_resume(
     conn.commit()
     conn.close()
 
-    result = run_pipeline(str(file_path), job_description, hf_key, file_id)
+    result = run_pipeline(str(file_path), job_description, llm_opts, file_id)
 
     print(f"\n[TalentIQ] Pipeline status: {result['status']}")
     if result.get('error'):
@@ -154,11 +164,11 @@ async def parse_single_resume(
 async def parse_batch_resumes(
     files: list[UploadFile] = File(...),
     job_description: str = Form(...),
-    api_key: str = Form(default="")
+    api_key: str = Form(default=""),
+    model: str = Form(default=""),
+    base_url: str = Form(default=""),
 ):
-    hf_key = api_key or HF_API_KEY
-    if not hf_key:
-        raise HTTPException(status_code=400, detail="HuggingFace API key required")
+    llm_opts = _build_llm_opts(api_key, model, base_url)
 
     if len(files) > 20:
         raise HTTPException(status_code=400, detail="Max 20 resumes per batch")
@@ -180,7 +190,7 @@ async def parse_batch_resumes(
             f.write(content)
         file_paths.append(str(file_path))
 
-    batch_result = run_batch_pipeline(file_paths, job_description, hf_key)
+    batch_result = run_batch_pipeline(file_paths, job_description, llm_opts)
 
     for candidate in batch_result.get("ranked_candidates", []):
         candidate["job_id"] = job_id
