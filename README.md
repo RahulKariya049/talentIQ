@@ -29,7 +29,7 @@ Expected output:
 Generated 3 synthetic PDF fixtures in /.../tests/fixtures
 ```
 
-Run a single resume through L0-L2 using the deterministic fallback parser (`LLM_MODE=off`):
+Run a single resume through L0-L3 using the deterministic fallback parser (`LLM_MODE=off`):
 
 ```bash
 python -m backend.cli extract tests/fixtures/normal_resume.pdf --llm-mode off
@@ -38,7 +38,7 @@ python -m backend.cli extract tests/fixtures/normal_resume.pdf --llm-mode off
 Expected output (abbreviated JSON):
 
 ```text
-"status": "degraded", "source": "fallback", "skills_listed": 5, "roles": 1
+"status": "degraded", "source": "fallback", "tier_counts": {"alias": 5, ...}
 ```
 
 > **Note:** The rule-based fallback parser (`backend/layers/fallback_parser.py`) is expected
@@ -53,7 +53,7 @@ pytest
 Expected output:
 
 ```text
-13 passed in 0.73s
+18 passed in 0.84s
 ```
 
 Optional lint check on v2 code:
@@ -76,7 +76,7 @@ All checks passed!
 | L0 Ingest & Sanitize (`backend/layers/ingest.py`) | Yes | `pytest tests/unit/test_ingest_gate.py` |
 | L1 Integrity Gate (`backend/layers/gate.py`, `data/integrity_patterns.yaml`) | Yes | `pytest tests/unit/test_ingest_gate.py` |
 | L2 Extractor, Validator, Fallback & Cache (`backend/layers/extractor.py`, `validator.py`, `fallback_parser.py`, `backend/llm/`) | Yes | `pytest tests/unit/test_extractor.py` or `python -m backend.cli extract <file> --llm-mode off` |
-| L3 Skill Normalizer (`backend/layers/normalizer.py`) | No | — |
+| L3 Skill Normalizer (`backend/layers/normalizer.py`, `data/taxonomy.json`) | Yes | `pytest tests/unit/test_normalizer.py` |
 | L4 Verifier (`backend/layers/verifier.py`) | No | — |
 | L5 Signals (`backend/layers/signals.py`) | No | — |
 | L6 JD Analyzer (`backend/layers/jd_analyzer.py`) | No | — |

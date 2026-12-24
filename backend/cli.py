@@ -9,6 +9,7 @@ import sys
 from backend.layers.extractor import extract_resume
 from backend.layers.gate import check_integrity
 from backend.layers.ingest import ingest_file
+from backend.layers.normalizer import normalize_extraction
 
 
 def _cmd_extract(args: argparse.Namespace) -> int:
@@ -25,6 +26,7 @@ def _cmd_extract(args: argparse.Namespace) -> int:
         return 0
 
     result = extract_resume(ingest, llm_mode=args.llm_mode)
+    norm = normalize_extraction(result.extraction)
     out = {
         "status": result.status,
         "source": result.source,
@@ -39,6 +41,19 @@ def _cmd_extract(args: argparse.Namespace) -> int:
             "open_source": len(result.extraction.open_source),
             "evidence": len(result.evidence),
         },
+        "normalization": {
+            "tier_counts": norm.tier_counts,
+            "resolved": [
+                {
+                    "raw": s.raw,
+                    "canonical_id": s.canonical_id,
+                    "tier": s.tier,
+                    "section": s.section,
+                }
+                for s in norm.skills
+            ],
+            "emerging_skills": [e.model_dump() for e in norm.emerging_skills],
+        },
         "extraction": result.extraction.model_dump(),
     }
     print(json.dumps(out, indent=2))
@@ -49,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="backend.cli", description="TalentIQ v2 CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    extract_p = sub.add_parser("extract", help="Run a single resume through L0-L2")
+    extract_p = sub.add_parser("extract", help="Run a single resume through L0-L3")
     extract_p.add_argument("resume_file", help="Path to a PDF, DOCX, or TXT resume")
     extract_p.add_argument(
         "--llm-mode",
