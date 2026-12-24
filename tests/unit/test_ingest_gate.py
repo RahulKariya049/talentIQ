@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from talentiq.layers.gate import check_integrity
-from talentiq.layers.ingest import IngestError, IngestResult, ingest_file
-from talentiq.schemas import FormatSpan
+from backend.layers.gate import check_integrity
+from backend.layers.ingest import IngestError, IngestResult, ingest_file
+from backend.schemas import FormatSpan
 
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
 

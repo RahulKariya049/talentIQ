@@ -14,7 +14,7 @@ from docx import Document
 from docx.oxml.ns import qn
 from pydantic import BaseModel, Field
 
-from talentiq.schemas import Flag, FormatSpan
+from backend.schemas import Flag, FormatSpan
 
 logger = logging.getLogger(__name__)
 

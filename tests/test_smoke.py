@@ -1,6 +1,6 @@
 """Smoke tests for TalentIQ v2 M0 skeleton."""
 
-from talentiq.schemas import CandidateFeatures, Extraction, SkillClaim
+from backend.schemas import CandidateFeatures, Extraction, SkillClaim
 
 
 def test_m0_schemas_instantiate() -> None:

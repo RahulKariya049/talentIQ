@@ -10,8 +10,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from talentiq.layers.ingest import IngestResult
-from talentiq.schemas import Evidence, Flag
+from backend.layers.ingest import IngestResult
+from backend.schemas import Evidence, Flag
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATTERNS_PATH = REPO_ROOT / "data" / "integrity_patterns.yaml"
