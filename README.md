@@ -1,100 +1,70 @@
-# TalentIQ
+# TalentIQ v2
 
-TalentIQ is a multi-agent resume screening application that extracts structured candidate profiles, normalizes skills, and ranks candidates against a job description in an interactive web dashboard.
+An LLM-assisted, deterministic-scoring resume shortlisting pipeline for tech-centric roles.
+Each non-blocked resume is read by one cached, schema-validated LLM call that extracts facts
+with verbatim quotes; normalization, proof checks, flags, and scoring are deterministic code.
 
-> For a beginner-friendly, file-by-file technical explanation and production roadmap, see `EXPLANATION.md` locally.
+> **Note:** v1 modules (`api.py`, `run.py`, `orchestrator.py`, `agents/`) remain in place until
+> v2 reaches parity at M6.
 
-## Features
+## Run it
 
-- Upload up to 20 resumes (`.pdf`, `.docx`, `.txt`)
-- 3-stage AI pipeline: **Parser** → **Normalizer** → **Matcher**
-- **Plug-and-play LLM support** (any OpenAI-compatible API): Google Gemini Flash, GroqCloud, local Ollama, OpenRouter, or custom endpoints
-- Built-in **rate limiting & `429` retry backoff** (`LLM_RPM`) so batch runs don't exhaust free-tier quotas
-- Hybrid skill normalization using `data/taxonomy.json` + LLM fallback
-- Interactive dashboard with match scores, grades, skill gaps, upskilling suggestions, and Chart.js charts
-- Local persistence in SQLite (`talentiq.db`)
-
-## Project Structure
-
-```text
-talentIQ/
-├── api.py                 # FastAPI application and API routes
-├── run.py                 # Local development server
-├── orchestrator.py        # 3-stage resume processing and ranking pipeline
-├── agents/
-│   ├── llm.py             # Minimal OpenAI-compatible client, rate limiter, and .env loader
-│   ├── parser.py          # Resume text extraction and structured JSON parsing
-│   ├── normalizer.py      # Skill normalization (taxonomy + LLM fallback)
-│   └── matcher.py         # Candidate-job matching and scoring
-├── data/
-│   └── taxonomy.json      # Canonical skills, aliases, and hierarchy
-├── frontend/
-│   └── index.html         # Upload form, provider quick-fill, and results dashboard
-├── example.env            # Sample environment configuration
-├── .gitignore
-└── requirements.txt
-```
-
-## Setup
+First-time setup:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Configuring an LLM Provider (Groq / Gemini Flash / Ollama)
-
-Copy `example.env` to `.env` (loaded automatically on startup) and uncomment your chosen provider:
+Generate the synthetic M1 PDF fixtures:
 
 ```bash
-cp example.env .env
+python tests/fixtures/make_fixtures.py
 ```
 
-### Google Gemini Flash (Free Tier)
+Expected output:
 
-```env
-LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=gemini-2.5-flash
-LLM_API_KEY=AIza_your_gemini_api_key
-LLM_RPM=10
+```text
+Generated 3 synthetic PDF fixtures in /.../tests/fixtures
 ```
 
-### GroqCloud (Free Tier)
-
-```env
-LLM_BASE_URL=https://api.groq.com/openai/v1
-LLM_MODEL=openai/gpt-oss-120b
-LLM_API_KEY=gsk_your_groq_api_key
-LLM_RPM=10
-```
-
-### Local Ollama (No API Key Required)
-
-```env
-LLM_BASE_URL=http://localhost:11434/v1
-LLM_MODEL=llama3.2
-LLM_API_KEY=local
-LLM_RPM=0
-```
-
-- **Rate Limiting:** `LLM_RPM=10` (default) paces requests at 1 call every 6 seconds to stay within free-tier per-minute limits, and automatically retries `429` errors (`5s`, `15s`, `30s`).
-- You can also override `Base URL`, `Model`, and `API Key` directly in the web UI.
-
-## Run
+Run tests (offline, no LLM calls):
 
 ```bash
-python run.py
+pytest
 ```
 
-Open **<http://127.0.0.1:8000>**.
+Expected output:
 
-## API
+```text
+7 passed in 0.24s
+```
 
-| Method | Endpoint | Purpose |
+Optional lint check on v2 code:
+
+```bash
+ruff check talentiq tests
+```
+
+Expected output:
+
+```text
+All checks passed!
+```
+
+## Status
+
+| Layer / Module | Implemented | How to run |
 |---|---|---|
-| `GET` | `/api/v1/health` | Service health check |
-| `GET` | `/api/v1/skills/taxonomy` | Retrieve the skill taxonomy |
-| `POST` | `/api/v1/parse` | Analyze a single resume |
-| `POST` | `/api/v1/parse/batch` | Analyze up to 20 resumes |
-| `GET` | `/api/v1/jobs/{job_id}/candidates` | Retrieve saved candidates for a job |
+| M0 Skeleton (`talentiq/schemas.py`, `config/scoring.yaml`, `tests/test_smoke.py`) | Yes | `pytest` |
+| L0 Ingest & Sanitize (`talentiq/layers/ingest.py`) | Yes | `pytest tests/unit/test_ingest_gate.py` |
+| L1 Integrity Gate (`talentiq/layers/gate.py`, `data/integrity_patterns.yaml`) | Yes | `pytest tests/unit/test_ingest_gate.py` |
+| L2 Extractor, Validator & Fallback (`talentiq/layers/extractor.py`, `validator.py`, `fallback_parser.py`) | No | — |
+| L3 Skill Normalizer (`talentiq/layers/normalizer.py`) | No | — |
+| L4 Verifier (`talentiq/layers/verifier.py`) | No | — |
+| L5 Signals (`talentiq/layers/signals.py`) | No | — |
+| L6 JD Analyzer (`talentiq/layers/jd_analyzer.py`) | No | — |
+| L7 Final Evaluator (`talentiq/layers/evaluator.py`) | No | — |
+| API & Dashboard (`talentiq/api/`, `frontend/index.html`) | No | — |
+| Evaluation Suites (`evals/`) | No | — |
