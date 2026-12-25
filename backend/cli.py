@@ -164,7 +164,7 @@ def _cmd_score(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="backend.cli", description="TalentIQ v2 CLI")
+    parser = argparse.ArgumentParser(prog="backend.cli", description="TalentIQ CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     extract_p = sub.add_parser("extract", help="Run a single resume through L0-L4")

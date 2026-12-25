@@ -9,7 +9,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Protocol
 
-from openai import OpenAI, RateLimitError
+from openai import APIStatusError, OpenAI, RateLimitError
 from pydantic import BaseModel
 
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
@@ -79,15 +79,12 @@ class OpenAICompatClient:
     def __init__(
         self,
         *,
-        api_key: str = "",
-        base_url: str = "",
-        model: str = "",
         max_concurrency: int | None = None,
     ) -> None:
         load_env_file()
-        self.base_url = (base_url or os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL)).strip()
-        self.model = (model or os.environ.get("LLM_MODEL", DEFAULT_MODEL)).strip()
-        resolved_key = (api_key or os.environ.get("LLM_API_KEY", "")).strip()
+        self.base_url = os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL).strip()
+        self.model = os.environ.get("LLM_MODEL", DEFAULT_MODEL).strip()
+        resolved_key = os.environ.get("LLM_API_KEY", "").strip()
         if not resolved_key and ("localhost" in self.base_url or "127.0.0.1" in self.base_url):
             resolved_key = "local"
         self._api_key = resolved_key
@@ -113,7 +110,7 @@ class OpenAICompatClient:
     def complete(
         self, system_prompt: str, user_prompt: str, *, max_tokens: int = 2048
     ) -> LLMResponse:
-        """Send a single temperature=0 chat completion request with 429 backoff."""
+        """Send a single temperature=0 chat completion request with 429/5xx backoff."""
         client = self._get_client()
         retry_delays = [5, 15, 30]
         messages = [
@@ -136,7 +133,9 @@ class OpenAICompatClient:
                         )
                     except Exception as exc:
                         # Some OpenAI-compatible free-tier providers reject response_format.
-                        if isinstance(exc, RateLimitError):
+                        if isinstance(exc, RateLimitError) or (
+                            isinstance(exc, APIStatusError) and exc.status_code >= 500
+                        ):
                             raise
                         resp = client.chat.completions.create(
                             model=self.model,
@@ -158,6 +157,10 @@ class OpenAICompatClient:
                     )
                 except RateLimitError:
                     if attempt >= len(retry_delays):
+                        raise
+                    time.sleep(retry_delays[attempt])
+                except APIStatusError as exc:
+                    if exc.status_code < 500 or attempt >= len(retry_delays):
                         raise
                     time.sleep(retry_delays[attempt])
 

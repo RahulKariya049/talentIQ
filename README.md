@@ -1,11 +1,8 @@
-# TalentIQ v2
+# TalentIQ
 
 An LLM-assisted, deterministic-scoring resume shortlisting pipeline for tech-centric roles.
 Each non-blocked resume is read by one cached, schema-validated LLM call that extracts facts
 with verbatim quotes; normalization, proof checks, flags, and scoring are deterministic code.
-
-> **Note:** v1 modules (`api.py`, `run.py`, `orchestrator.py`, `agents/`) remain in place until
-> v2 reaches parity at M6.
 
 ## Run it
 
@@ -57,19 +54,33 @@ Expected output:
 > **Note:** The rule-based fallback parser (`backend/layers/fallback_parser.py`) is expected
 > to be weaker on creative or non-standard layouts.
 
-Run tests (offline, fake LLM):
+Configure LLM settings in `.env` (copy from `example.env`): `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, and `LLM_MODE` (`live` | `cache_only` | `off`).
+
+Launch the API + single-page dashboard on `http://127.0.0.1:8000`:
 
 ```bash
-pytest
+python -m uvicorn backend.api.app:app --host 127.0.0.1 --port 8000
 ```
 
 Expected output:
 
 ```text
-26 passed in 1.30s
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
-Optional lint check on v2 code:
+Run tests (offline, fake LLM):
+
+```bash
+pytest -q
+```
+
+Expected output:
+
+```text
+27 passed in 1.84s
+```
+
+Optional lint check:
 
 ```bash
 ruff check backend tests
@@ -94,5 +105,5 @@ All checks passed!
 | L5 Signals (`backend/layers/signals.py`, `data/companies.json`, `data/oss_projects.json`, `docs/company_tiers.md`) | Yes | `pytest tests/unit/test_evaluator.py` |
 | L6 JD Analyzer (`backend/layers/jd_analyzer.py`) | Yes | `pytest tests/unit/test_evaluator.py` |
 | L7 Final Evaluator (`backend/layers/evaluator.py`) | Yes | `pytest tests/unit/test_evaluator.py` or `python -m backend.cli score <dir> <jd.txt> --llm-mode off` |
-| API & Dashboard (`backend/api/`, `frontend/index.html`) | No | — |
+| API & Dashboard (`backend/api/`, `backend/db.py`, `backend/orchestrator.py`, `frontend/index.html`) | Yes | `python -m uvicorn backend.api.app:app --host 127.0.0.1 --port 8000` or `pytest -q` |
 | Evaluation Suites (`evals/`) | No | — |
