@@ -4,500 +4,381 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TalentIQ — Recruiter Shortlisting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #eef2ff;
-      --bg-2: #f5f3ff;
+      --bg: #FAF7F0;
       --card: #ffffff;
-      --surface: #f8faff;
-      --ink: #1e1b4b;
-      --muted: #5b5f7a;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --accent-soft: #e0e7ff;
-      --mint: #d1fae5;
-      --mint-ink: #065f46;
-      --amber: #fef3c7;
-      --amber-ink: #92400e;
-      --sky: #e0f2fe;
-      --sky-ink: #075985;
-      --coral: #fee2e2;
-      --coral-ink: #991b1b;
-      --clay-shadow:
-        0 16px 32px -12px rgba(79, 70, 229, 0.16),
-        0 6px 14px -6px rgba(30, 27, 75, 0.08),
-        inset 0 -6px 12px rgba(99, 102, 241, 0.07),
-        inset 0 4px 8px rgba(255, 255, 255, 0.95);
-      --clay-sm:
-        0 8px 18px -6px rgba(79, 70, 229, 0.15),
-        inset 0 -3px 6px rgba(99, 102, 241, 0.08),
-        inset 0 2px 4px rgba(255, 255, 255, 0.9);
-      --clay-btn:
-        0 10px 20px -6px rgba(79, 70, 229, 0.45),
-        inset 0 -4px 8px rgba(49, 46, 129, 0.28),
-        inset 0 3px 6px rgba(255, 255, 255, 0.35);
-      --radius: 22px;
-      --radius-md: 16px;
-      --radius-sm: 12px;
+      --ink: #161616;
+      --muted: #5d5a52;
+      --accent: #FFD84D;
+      --proof: #1F9D66;
+      --flag: #E5484D;
+      --line: 2px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --radius: 8px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(145deg, var(--bg) 0%, var(--bg-2) 55%, #ecfeff 100%);
+      background: var(--bg);
       color: var(--ink);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    h1, h2, h3, .brand, .step-number { font-family: "Space Grotesk", Inter, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 22px 44px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px 48px; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 13px; }
-
-    /* Clay surfaces */
+    .topbar {
+      max-width: 1240px;
+      height: 68px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 700; letter-spacing: -0.04em; }
+    .brand-mark { width: 25px; height: 25px; display: inline-grid; place-items: center; background: var(--accent); border: var(--line); border-radius: 6px; font-size: 13px; }
+    .health-badge { border: var(--line); border-radius: 999px; background: var(--card); padding: 6px 11px; font-size: 11px; font-weight: 700; }
+    .hero {
+      min-height: 70vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      align-items: center;
+      gap: 48px;
+      padding: 48px 6.5%;
+      margin: 12px 0 56px;
+      background: var(--card);
+      border: var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-copy { max-width: 650px; }
+    .eyebrow, .example-label, .step-kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow { margin-bottom: 20px; }
+    .hero h1 { max-width: 700px; margin: 0 0 18px; font-size: clamp(44px, 6vw, 76px); line-height: .99; letter-spacing: -.065em; }
+    .hero h1 mark { padding: 0 5px 3px; background: var(--accent); color: var(--ink); }
+    .hero p { max-width: 480px; margin: 0 0 28px; color: var(--muted); font-size: 18px; line-height: 1.55; }
     .clay-card {
       background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: var(--line);
       border-radius: var(--radius);
-      box-shadow: var(--clay-shadow);
-      padding: 22px 26px;
-      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      padding: 22px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    /* Hero Section */
-    .hero {
-      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #e0f2fe 100%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 26px;
-      box-shadow: var(--clay-shadow);
-      padding: 28px 30px;
-      margin-bottom: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .hero-copy { max-width: 720px; }
-    .hero-tagline {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent-hover);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      box-shadow: var(--clay-sm);
-      margin-bottom: 10px;
-    }
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-    }
-    .hero p {
-      margin: 0;
-      font-size: 15px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    /* Clay buttons */
+    .example-card { width: 100%; max-width: 400px; justify-self: end; padding: 20px; border: var(--line); border-radius: var(--radius); background: var(--bg); box-shadow: var(--shadow); }
+    .example-label { margin-bottom: 18px; }
+    .example-skill { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid #d5d0c5; font-family: "Space Grotesk", sans-serif; font-size: 19px; font-weight: 700; }
+    .stamp { flex: 0 0 auto; padding: 4px 8px; border: var(--line); border-radius: 4px; background: var(--card); font-family: Inter, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .04em; transform: rotate(-3deg); }
+    .stamp.no-proof { color: var(--flag); }
+    .stamp.proof-found { color: var(--proof); transform: rotate(2deg); }
+    .example-quote { margin: 0; padding: 12px; border: 1px solid var(--ink); border-radius: 6px; background: var(--card); font-size: 12px; line-height: 1.55; }
+    .section-heading { margin: 0 0 18px; font-size: 28px; letter-spacing: -.04em; }
+    .workspace { scroll-margin-top: 20px; }
+    .workspace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    .workspace-card { min-width: 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .step-title { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 21px; letter-spacing: -.04em; }
+    .step-number { width: 34px; height: 34px; display: inline-grid; place-items: center; flex: 0 0 auto; background: var(--accent); border: var(--line); border-radius: 50%; font-size: 16px; }
+    .step-kicker { margin-bottom: 3px; color: var(--muted); }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      background: linear-gradient(180deg, #7377f7 0%, var(--accent) 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--clay-btn);
-      padding: 10px 18px;
+      gap: 8px;
+      min-height: 42px;
+      background: var(--accent);
+      color: var(--ink);
+      border: var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 9px 16px;
       font-family: inherit;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       text-decoration: none;
       cursor: pointer;
+      transition: transform 100ms ease, box-shadow 100ms ease;
     }
-    .btn:hover:not(:disabled) { background: linear-gradient(180deg, #6366f1 0%, var(--accent-hover) 100%); }
-    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn:hover:not(:disabled) { background: #ffdf68; }
+    .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+    .btn:focus-visible { outline: 3px solid var(--proof); outline-offset: 3px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-sec {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: var(--clay-sm);
+      background: var(--card);
+      box-shadow: var(--shadow);
     }
-    .btn-sec:hover:not(:disabled) { background: var(--accent-soft); }
-    .btn-mint {
-      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-      box-shadow:
-        0 10px 20px -6px rgba(16, 185, 129, 0.4),
-        inset 0 -4px 8px rgba(6, 95, 70, 0.22),
-        inset 0 3px 6px rgba(255, 255, 255, 0.4);
-    }
-    .btn-mint:hover:not(:disabled) { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
-    .btn-danger {
-      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
-      box-shadow:
-        0 10px 20px -6px rgba(220, 38, 38, 0.35),
-        inset 0 -4px 8px rgba(127, 29, 29, 0.25),
-        inset 0 3px 6px rgba(255, 255, 255, 0.35);
-    }
-    .btn-sm { padding: 7px 14px; font-size: 12px; }
-
-    /* Badges */
+    .btn-sec:hover:not(:disabled) { background: var(--bg); }
+    .btn-danger { background: var(--flag); color: var(--card); }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+    .btn-large { width: min(100%, 440px); min-height: 58px; margin: 26px auto 44px; display: flex; font-size: 18px; }
     .badge {
       display: inline-block;
-      border-radius: 999px;
-      padding: 4px 11px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 3px 7px;
       font-size: 11px;
       font-weight: 700;
-      background: var(--surface);
+      background: var(--card);
       color: var(--ink);
-      box-shadow: var(--clay-sm);
     }
-    .badge-strong { background: var(--mint); color: var(--mint-ink); }
-    .badge-possible { background: var(--amber); color: var(--amber-ink); }
-    .badge-weak { background: #f1f5f9; color: #475569; }
-    .badge-degraded { background: #fef3c7; color: #92400e; }
-    .badge-blocked { background: var(--coral); color: var(--coral-ink); }
-    .badge-info { background: var(--sky); color: var(--sky-ink); }
-
-    /* Form controls */
+    .badge-strong, .badge-possible { background: var(--proof); color: var(--card); }
+    .badge-weak, .badge-degraded { background: var(--accent); }
+    .badge-blocked { background: var(--flag); color: var(--card); }
+    .badge-info { background: var(--accent); }
     input[type="text"], select, textarea {
       width: 100%;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
+      border: var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
       color: var(--ink);
-      padding: 10px 13px;
+      padding: 10px 12px;
       font-family: inherit;
       font-size: 14px;
-      box-shadow: inset 0 2px 5px rgba(30, 27, 75, 0.05);
     }
-    input[type="text"]:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
-    }
-    textarea { resize: vertical; }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .section-title { font-size: 16px; font-weight: 700; margin: 0; }
-
-    /* Dropzone & progress */
-    .dropzone {
-      border: 2px dashed #c7d2fe;
-      border-radius: var(--radius-md);
-      background: linear-gradient(145deg, #f8faff 0%, #eef2ff 100%);
-      box-shadow: inset 0 3px 8px rgba(99, 102, 241, 0.06);
-      padding: 30px 18px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-    .dropzone:hover, .dropzone.drag {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .progress-outer {
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      box-shadow: inset 0 2px 5px rgba(30, 27, 75, 0.1);
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .progress-inner {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent) 0%, #10b981 100%);
-    }
-
-    /* Tables */
-    table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 13px; }
-    th, td { padding: 11px 12px; text-align: left; vertical-align: top; }
-    th {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    tbody tr {
-      background: var(--surface);
-      box-shadow: 0 3px 8px rgba(30, 27, 75, 0.04);
-    }
-    tbody tr td:first-child { border-radius: 12px 0 0 12px; }
-    tbody tr td:last-child { border-radius: 0 12px 12px 0; }
+    input[type="text"]:focus, select:focus, textarea:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+    textarea { min-height: 180px; resize: vertical; }
+    label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
+    input[type="range"] { accent-color: var(--ink); cursor: pointer; }
+    .section-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .skill-list { max-height: 320px; overflow-y: auto; margin-top: 13px; border: var(--line); border-radius: var(--radius); }
+    .req-row { min-height: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 126px; align-items: center; gap: 10px; padding: 5px 8px; border-bottom: 1px solid #d5d0c5; }
+    .req-row:last-child { border-bottom: 0; }
+    .req-row select { padding: 5px 7px; font-size: 11px; }
+    .dropzone { min-height: 160px; display: grid; place-content: center; gap: 8px; padding: 20px; border: 2px dashed var(--ink); border-radius: var(--radius); background: var(--bg); text-align: center; cursor: pointer; }
+    .dropzone:hover, .dropzone.drag { background: var(--accent); }
+    .file-mark { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto; border: var(--line); border-radius: 50%; background: var(--accent); font-size: 20px; font-weight: 700; }
+    .progress-outer { width: 100%; height: 12px; margin-top: 8px; overflow: hidden; border: 1px solid var(--ink); border-radius: 999px; background: var(--card); }
+    .progress-inner { width: 0%; height: 100%; background: var(--proof); transition: width 180ms ease; }
+    .state-message { min-height: 24px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .state-error { color: #b42328; font-weight: 700; }
+    .results-section { margin-top: 12px; scroll-margin-top: 16px; }
+    .results-title-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .results-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .results-controls input[type="range"] { width: 110px; vertical-align: middle; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 9px; text-align: left; vertical-align: top; border-bottom: 1px solid #d5d0c5; }
+    th { font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
     tr.row-click { cursor: pointer; }
-    tr.row-click:hover { background: var(--accent-soft); }
-    tr.row-active { background: #e0e7ff !important; }
-
-    /* Skill proof chips */
+    tr.row-click:hover, tr.row-active { background: var(--accent); }
+    .reason-lines { font-size: 12px; }
+    .expanded-row td { padding: 0; border-bottom: var(--line); }
+    .expanded-content { padding: 18px; background: var(--bg); }
+    .expanded-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .proof-quote { margin: 6px 0; padding: 9px 11px; border-left: 4px solid var(--proof); background: var(--card); font-size: 12px; }
+    .flag-line { margin: 6px 0; color: #a61f25; font-size: 12px; }
+    .detail-card { margin-top: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: none;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--clay-sm);
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      margin: 4px 6px 4px 0;
-      cursor: pointer;
-      color: var(--ink);
+      display: inline-flex; align-items: center; gap: 6px; margin: 4px 6px 4px 0; padding: 6px 9px;
+      border: 1px solid var(--ink); border-radius: 6px; background: var(--card); color: var(--ink);
+      font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .chip:hover { filter: brightness(0.97); }
-    .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .chip-lvl { font-size: 11px; font-weight: 700; opacity: 0.9; }
-    .lvl-0 { background: #f1f5f9; color: #475569; }
-    .lvl-1 { background: var(--amber); color: var(--amber-ink); }
-    .lvl-2 { background: var(--sky); color: var(--sky-ink); }
-    .lvl-3 { background: var(--mint); color: var(--mint-ink); }
-
-    .req-row {
-      display: grid;
-      grid-template-columns: 1fr 140px;
-      gap: 10px;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid #eef2ff;
+    .chip:hover { background: var(--bg); }
+    .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .chip-lvl { font-size: 10px; font-weight: 700; }
+    .lvl-0 { border-style: dashed; }
+    .lvl-1 { border-color: #a76b00; }
+    .lvl-2 { border-color: var(--proof); }
+    .lvl-3 { background: var(--proof); border-color: var(--proof); color: var(--card); }
+    .source-box { max-height: 280px; overflow-y: auto; padding: 12px; border: var(--line); border-radius: var(--radius); background: var(--bg); white-space: pre-wrap; font-size: 12px; line-height: 1.55; }
+    mark.hl { background: var(--accent); color: var(--ink); font-weight: 700; }
+    .sliders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; }
+    .blocked-card { border-color: var(--flag); }
+    .blocked-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; padding: 14px; border: var(--line); border-radius: var(--radius); background: var(--card); }
+    .footer { padding: 26px 0 8px; color: var(--muted); text-align: center; font-size: 12px; }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 16px 32px; }
+      .topbar { height: 58px; padding: 0 16px; }
+      .hero { min-height: 0; grid-template-columns: 1fr; gap: 30px; margin: 8px 0 38px; padding: 34px 24px; }
+      .hero h1 { font-size: clamp(42px, 12vw, 58px); }
+      .hero p { font-size: 16px; }
+      .example-card { justify-self: stretch; max-width: none; }
+      .workspace-grid, .grid-2, .expanded-grid { grid-template-columns: 1fr; }
+      .workspace-grid { gap: 16px; }
+      .clay-card { padding: 17px; }
+      .section-heading { font-size: 24px; }
+      .table-scroll { overflow: visible; }
+      .results-table thead { display: none; }
+      .results-table, .results-table tbody, .results-table tr.row-click { display: block; width: 100%; }
+      .results-table tr.row-click { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 12px; border: var(--line); border-radius: var(--radius); background: var(--card); }
+      .results-table tr.row-click td { display: block; min-width: 0; padding: 9px; overflow-wrap: anywhere; border: 0; border-bottom: 1px solid #d5d0c5; }
+      .results-table tr.row-click td::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+      .results-table tr.row-click td:nth-child(2), .results-table tr.row-click td:nth-child(5), .results-table tr.row-click td:nth-child(6) { grid-column: 1 / -1; }
+      .results-table tr.row-click td:nth-child(5), .results-table tr.row-click td:nth-child(6) { border-bottom: 0; }
+      .expanded-row { display: block; margin: -12px 0 14px; }
+      .expanded-row td { display: block; }
+      .results-title-row { align-items: flex-start; }
     }
-    .req-row:last-child { border-bottom: none; }
-
-    .source-box {
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      box-shadow: inset 0 3px 8px rgba(30, 27, 75, 0.06);
-      padding: 14px;
-      max-height: 280px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-    mark.hl {
-      background: #fef08a;
-      border-radius: 4px;
-      padding: 1px 3px;
-      font-weight: 700;
-    }
-    .sliders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 16px;
-    }
-    .blocked-card {
-      background: linear-gradient(145deg, #fff5f5 0%, #fee2e2 100%);
-    }
-    .blocked-item {
-      background: #ffffff;
-      border-radius: var(--radius-md);
-      box-shadow: var(--clay-sm);
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .footer {
-      text-align: center;
-      padding: 12px 0 8px;
-      font-size: 12px;
-      color: var(--muted);
+    @media (max-width: 420px) {
+      .topbar { gap: 8px; }
+      .brand { font-size: 18px; }
+      .health-badge { max-width: 185px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .hero { padding: 28px 18px; }
+      .step-title { font-size: 18px; }
+      .section-head { align-items: flex-start; }
+      .req-row { grid-template-columns: minmax(0, 1fr) 112px; gap: 6px; }
     }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- Hero Section -->
+<nav class="topbar" aria-label="Main navigation">
+  <a class="brand" href="#" aria-label="TalentIQ home"><span class="brand-mark">T</span><span id="appTitle">TalentIQ</span></a>
+  <span id="healthBadge" class="health-badge" role="status">Checking model status...</span>
+</nav>
+<main class="wrap">
   <header class="hero">
     <div class="hero-copy">
-      <div class="hero-tagline">Evidence-backed resume shortlisting</div>
-      <h1 id="appTitle">TalentIQ</h1>
-      <p>
-        Paste a job description and upload a batch of resumes to rank candidates with quote-grounded skill proof, explainable scores, and integrity checks.
-      </p>
+      <div class="eyebrow">Evidence-backed resume shortlisting</div>
+      <h1>Claims are cheap.<br />Show the <mark>proof.</mark></h1>
+      <p>Rank resumes by skills candidates can back up.</p>
+      <a class="btn" href="#workspace">Start shortlisting</a>
     </div>
-    <div>
-      <span id="healthBadge" class="badge badge-info">Checking status...</span>
-    </div>
+    <aside class="example-card" aria-label="Example of proof levels">
+      <div class="example-label">Example</div>
+      <div class="example-skill"><span>Kubernetes</span><span class="stamp no-proof">NO PROOF</span></div>
+      <div class="example-skill"><span>FastAPI</span><span class="stamp proof-found">PROOF FOUND</span></div>
+      <blockquote class="example-quote">“Built a FastAPI service that processed 12,000 requests per day.”</blockquote>
+    </aside>
   </header>
 
-  <!-- Step 1 & Step 2 (immediately under hero) -->
-  <div class="grid-2">
-    <div class="clay-card">
-      <div class="section-head">
-        <h2 class="section-title">1. Job Description</h2>
-        <button class="btn btn-sm" onclick="analyzeJD()">Analyze JD</button>
-      </div>
-      <textarea id="jdText" rows="6" placeholder="Paste job description here...">Senior Backend Engineer
+  <section id="workspace" class="workspace" aria-labelledby="workspaceTitle">
+    <h2 id="workspaceTitle" class="section-heading">Build your shortlist</h2>
+    <div class="workspace-grid">
+      <section class="clay-card workspace-card" aria-labelledby="jdTitle">
+        <div class="section-head">
+          <div>
+            <div class="step-kicker">STEP 01</div>
+            <h3 id="jdTitle" class="step-title"><span class="step-number">1</span>Job description</h3>
+          </div>
+          <button id="analyzeBtn" class="btn btn-sec btn-sm" type="button" onclick="analyzeJD()">Analyze JD</button>
+        </div>
+      <textarea id="jdText" rows="6" placeholder="Paste the job description here...">Senior Backend Engineer
 Required:
 - Python, FastAPI, PostgreSQL
 - Must-have: REST API
 Preferred:
 - Docker, Kubernetes</textarea>
-      <div id="reqContainer" style="margin-top:12px;">
-        <div class="muted">Click "Analyze JD" to review and toggle requirements before scoring.</div>
+      <p id="analyzeState" class="state-message" aria-live="polite">Analyze the job description to review and edit matched skills.</p>
+      <div id="reqContainer" class="skill-list" aria-live="polite">
+        <div class="muted" style="padding:12px;">Extracted skills will appear here.</div>
       </div>
-    </div>
+      </section>
 
-    <div class="clay-card">
-      <div class="section-head">
-        <h2 class="section-title">2. Upload Resumes (up to 100)</h2>
-        <button id="runBtn" class="btn btn-mint btn-sm" onclick="startBatch()">Run Shortlist</button>
-      </div>
-      <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-        <div style="font-weight:700;">Drop PDF, DOCX, or TXT files here, or click to browse</div>
-        <div id="fileCount" class="muted" style="margin-top:4px;">No files selected</div>
-        <input id="fileInput" type="file" multiple accept=".pdf,.docx,.txt" class="hidden" />
-      </div>
-      <div id="progressWrap" class="hidden">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
-          <span id="progressLabel">Processing...</span>
-          <span id="progressCounts" class="mono">0 / 0</span>
+      <section class="clay-card workspace-card" aria-labelledby="uploadTitle">
+        <div class="section-head">
+          <div>
+            <div class="step-kicker">STEP 02</div>
+            <h3 id="uploadTitle" class="step-title"><span class="step-number">2</span>Upload resumes</h3>
+          </div>
+          <span class="badge">Up to 100</span>
         </div>
-        <div class="progress-outer"><div id="progressBar" class="progress-inner"></div></div>
-      </div>
-      <div id="batchError" class="muted" style="color:var(--coral-ink);font-weight:700;margin-top:8px;"></div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose or drop resume files">
+          <div class="file-mark" aria-hidden="true">+</div>
+          <div style="font-weight:700;">Drop PDF, DOCX, or TXT files here</div>
+          <div class="muted">or click to browse</div>
+          <div id="fileCount" class="muted">No files selected</div>
+          <input id="fileInput" type="file" multiple accept=".pdf,.docx,.txt" class="hidden" />
+        </div>
+        <div id="progressWrap" class="hidden" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+            <span id="progressLabel">Preparing shortlist...</span>
+            <span id="progressCounts" class="mono">0 / 0</span>
+          </div>
+          <div class="progress-outer"><div id="progressBar" class="progress-inner"></div></div>
+        </div>
+        <div id="batchError" class="state-message state-error" role="alert"></div>
+      </section>
     </div>
-  </div>
+    <button id="runBtn" class="btn btn-large" type="button" onclick="startBatch()">Run Shortlist</button>
+  </section>
 
-  <!-- What-If Panel -->
-  <div id="whatIfPanel" class="clay-card hidden">
-    <div class="section-head">
-      <h2 class="section-title">What-If Weights &amp; Thresholds</h2>
-      <button class="btn btn-sec btn-sm" onclick="resetSliders()">Reset Defaults</button>
-    </div>
-    <div class="sliders-grid">
-      <div>
-        <label>Skill Fit Weight: <span id="wSkillVal" class="mono">0.60</span></label>
-        <input type="range" id="wSkill" min="0" max="1" step="0.05" value="0.60" oninput="onSliderChange()" />
-      </div>
-      <div>
-        <label>Experience Weight: <span id="wExpVal" class="mono">0.30</span></label>
-        <input type="range" id="wExp" min="0" max="1" step="0.05" value="0.30" oninput="onSliderChange()" />
-      </div>
-      <div>
-        <label>OSS Weight: <span id="wOssVal" class="mono">0.10</span></label>
-        <input type="range" id="wOss" min="0" max="1" step="0.05" value="0.10" oninput="onSliderChange()" />
-      </div>
-      <div>
-        <label>Strong Threshold: <span id="tStrongVal" class="mono">70</span></label>
-        <input type="range" id="tStrong" min="50" max="95" step="1" value="70" oninput="onSliderChange()" />
-      </div>
-      <div>
-        <label>Possible Threshold: <span id="tPossVal" class="mono">50</span></label>
-        <input type="range" id="tPoss" min="20" max="75" step="1" value="50" oninput="onSliderChange()" />
-      </div>
-    </div>
-  </div>
-
-  <!-- Shortlist Table -->
-  <div id="resultsSection" class="clay-card hidden">
-    <div class="section-head" style="flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <h2 class="section-title">Ranked Shortlist</h2>
-        <span class="muted">
-          Top-N: <input type="range" id="topNSlider" min="1" max="100" value="30" style="width:110px;vertical-align:middle;" oninput="renderShortlist()" />
+  <section id="resultsSection" class="clay-card results-section" aria-labelledby="resultsTitle">
+    <div class="results-title-row">
+      <div class="results-controls">
+        <h2 id="resultsTitle" class="section-title">Ranked shortlist</h2>
+        <label class="muted" for="topNSlider" style="margin:0;">
+          Top-N <input type="range" id="topNSlider" min="1" max="100" value="30" oninput="renderShortlist()" />
           <span id="topNVal" class="mono">30</span>
-        </span>
+        </label>
       </div>
       <a id="exportCsvLink" class="btn btn-sec btn-sm" href="#" download>Export CSV</a>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Candidate</th>
-          <th>Score</th>
-          <th>Tier</th>
-          <th>Top 3 Reasons</th>
-          <th>Flags</th>
-        </tr>
-      </thead>
-      <tbody id="shortlistBody"></tbody>
-    </table>
-  </div>
+    <div id="resultsEmpty" class="state-message" aria-live="polite">Your ranked candidates will appear here after you run a shortlist.</div>
+    <div class="table-scroll">
+      <table class="results-table">
+        <thead><tr><th>Rank</th><th>Candidate</th><th>Score</th><th>Tier</th><th>Top 3 reasons</th><th>Flags</th></tr></thead>
+        <tbody id="shortlistBody"></tbody>
+      </table>
+    </div>
+    <div id="whatIfPanel" class="clay-card hidden" style="margin-top:18px;">
+      <div class="section-head">
+        <h2 class="section-title">What-if weights &amp; thresholds</h2>
+        <button class="btn btn-sec btn-sm" onclick="resetSliders()">Reset defaults</button>
+      </div>
+      <div class="sliders-grid">
+        <div><label>Skill Fit Weight: <span id="wSkillVal" class="mono">0.60</span></label><input type="range" id="wSkill" min="0" max="1" step="0.05" value="0.60" oninput="onSliderChange()" /></div>
+        <div><label>Experience Weight: <span id="wExpVal" class="mono">0.30</span></label><input type="range" id="wExp" min="0" max="1" step="0.05" value="0.30" oninput="onSliderChange()" /></div>
+        <div><label>OSS Weight: <span id="wOssVal" class="mono">0.10</span></label><input type="range" id="wOss" min="0" max="1" step="0.05" value="0.10" oninput="onSliderChange()" /></div>
+        <div><label>Strong Threshold: <span id="tStrongVal" class="mono">70</span></label><input type="range" id="tStrong" min="50" max="95" step="1" value="70" oninput="onSliderChange()" /></div>
+        <div><label>Possible Threshold: <span id="tPossVal" class="mono">50</span></label><input type="range" id="tPoss" min="20" max="75" step="1" value="50" oninput="onSliderChange()" /></div>
+      </div>
+    </div>
+  </section>
 
-  <!-- Candidate Detail Card -->
-  <div id="detailCard" class="clay-card hidden">
+  <section id="detailCard" class="clay-card detail-card hidden" aria-live="polite">
     <div class="section-head">
       <div>
         <strong id="detailTitle" style="font-size:15px;">Candidate Detail</strong>
         <span id="detailBadges" style="margin-left:8px;"></span>
       </div>
-      <button class="btn btn-sec btn-sm" onclick="document.getElementById('detailCard').classList.add('hidden')">Close</button>
+      <button class="btn btn-sec btn-sm" onclick="document.getElementById('detailCard').classList.add('hidden')">Close detail</button>
     </div>
     <div class="grid-2">
       <div>
-        <label>Score Breakdown (Additive)</label>
-        <table>
-          <thead><tr><th>Component</th><th>Points</th><th>Reason</th></tr></thead>
-          <tbody id="breakdownBody"></tbody>
-        </table>
+        <label>Score breakdown (additive)</label>
+        <div class="table-scroll"><table><thead><tr><th>Component</th><th>Points</th><th>Reason</th></tr></thead><tbody id="breakdownBody"></tbody></table></div>
         <div style="margin-top:16px;">
-          <label>Skill Proof Chips (click a chip to highlight evidence)</label>
+          <label>Skill proof chips (select to highlight evidence)</label>
           <div class="muted" style="margin-bottom:6px;">L0 Filler · L1 Mentioned · L2 Applied · L3 Demonstrated</div>
           <div id="skillChips"></div>
         </div>
         <div style="margin-top:16px;">
-          <label>Gaps &amp; Upskilling Suggestions</label>
+          <label>Gaps &amp; upskilling suggestions</label>
           <ul id="gapsList" style="margin:4px 0;padding-left:18px;font-size:13px;"></ul>
         </div>
       </div>
       <div>
-        <label>Flags &amp; Evidence Found in Resume</label>
+        <label>Flags &amp; evidence found in resume</label>
         <div id="flagsList" style="margin-bottom:14px;"></div>
-        <label>Resume Source Text (Evidence Viewer)</label>
+        <label>Resume source text</label>
         <div id="sourceViewer" class="source-box mono"></div>
       </div>
     </div>
   </div>
 
-  <!-- Blocked Lane -->
   <div id="blockedSection" class="clay-card blocked-card hidden">
-    <h2 class="section-title" style="color:var(--coral-ink);margin-bottom:4px;">Blocked Lane — Integrity Gate</h2>
-    <div class="muted" style="margin-bottom:12px;">
-      Hidden text or ATS-manipulation instructions were detected. Excluded from ranking and never sent to the LLM unless overridden.
-    </div>
+    <h2 class="section-title" style="margin-bottom:4px;">Blocked lane — integrity gate</h2>
+    <div class="muted" style="margin-bottom:12px;">Hidden text or ATS-manipulation instructions were detected. These resumes are excluded from ranking unless overridden.</div>
     <div id="blockedList"></div>
   </div>
 
   <footer class="footer">
-    TalentIQ is decision support for human review. Proof levels measure evidence found in resume text, not independent truth verification.
-    Degraded resumes (fallback parser) are marked with a <strong>limited extraction</strong> badge.
+    TalentIQ is decision support for human review. Proof levels show evidence found in resume text, not independent truth verification.
+    Degraded resumes are marked with a <strong>limited extraction</strong> badge.
   </footer>
-</div>
+</main>
 
 <script>
   const APP_NAME = "TalentIQ";
@@ -516,6 +397,9 @@ Preferred:
   let pollTimer = null;
   let rescoreTimer = null;
   let currentSourceText = "";
+  let currentCandidateDetail = null;
+  let currentDetailCid = null;
+  let candidateDetailError = "";
 
   function applyAppName() {
     document.title = `${APP_NAME} — Recruiter Shortlisting`;
@@ -535,6 +419,13 @@ Preferred:
   const fileInput = document.getElementById("fileInput");
   const dropzone = document.getElementById("dropzone");
   fileInput.addEventListener("change", (e) => setFiles(e.target.files));
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
   dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
   dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
   dropzone.addEventListener("drop", (e) => {
@@ -551,21 +442,41 @@ Preferred:
 
   async function analyzeJD() {
     const text = document.getElementById("jdText").value.trim();
-    if (!text) return;
-    const r = await fetch("/api/v1/jd/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    const data = await r.json();
-    requirements = data.requirements || [];
-    renderRequirements();
+    const state = document.getElementById("analyzeState");
+    const button = document.getElementById("analyzeBtn");
+    state.classList.remove("state-error");
+    if (!text) {
+      state.textContent = "Add a job description before analyzing.";
+      state.classList.add("state-error");
+      return;
+    }
+    state.textContent = "Analyzing job description...";
+    button.disabled = true;
+    try {
+      const r = await fetch("/api/v1/jd/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data?.error?.message || "Could not analyze the job description.");
+      requirements = data.requirements || [];
+      renderRequirements();
+      state.textContent = requirements.length
+        ? `${requirements.length} matched skill(s). Adjust importance before running.`
+        : "No taxonomy skills matched in this job description.";
+    } catch (error) {
+      state.textContent = error.message || "Could not analyze the job description.";
+      state.classList.add("state-error");
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function renderRequirements() {
     const box = document.getElementById("reqContainer");
     if (!requirements.length) {
-      box.innerHTML = '<div class="muted">No taxonomy skills matched in JD.</div>';
+      box.innerHTML = '<div class="muted" style="padding:12px;">No taxonomy skills matched in JD.</div>';
       return;
     }
     box.innerHTML = requirements.map((req, idx) => `
@@ -584,6 +495,7 @@ Preferred:
   async function startBatch() {
     const errEl = document.getElementById("batchError");
     errEl.textContent = "";
+    errEl.classList.remove("hidden");
     const jdText = document.getElementById("jdText").value.trim();
     if (!jdText) { errEl.textContent = "Please enter a job description."; return; }
     if (!selectedFiles.length) { errEl.textContent = "Please select at least 1 resume file."; return; }
@@ -593,54 +505,82 @@ Preferred:
     fd.append("jd_text", jdText);
     if (requirements.length) fd.append("requirements", JSON.stringify(requirements));
 
-    document.getElementById("runBtn").disabled = true;
-    const resp = await fetch("/api/v1/batches", { method: "POST", body: fd });
-    const data = await resp.json();
-    if (!resp.ok) {
-      errEl.textContent = data?.error?.message || "Failed to start batch.";
-      document.getElementById("runBtn").disabled = false;
-      return;
-    }
-
-    currentBatchId = data.batch_id;
+    const runBtn = document.getElementById("runBtn");
+    runBtn.disabled = true;
     document.getElementById("progressWrap").classList.remove("hidden");
-    document.getElementById("exportCsvLink").href = `/api/v1/batches/${currentBatchId}/export.csv`;
-    if (pollTimer) clearInterval(pollTimer);
-    pollBatch();
-    pollTimer = setInterval(pollBatch, 700);
+    document.getElementById("progressLabel").textContent = "Starting shortlist...";
+    document.getElementById("resultsEmpty").textContent = "Starting your shortlist...";
+    try {
+      const resp = await fetch("/api/v1/batches", { method: "POST", body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error?.message || "Failed to start batch.");
+      currentBatchId = data.batch_id;
+      lastResults = null;
+      selectedCid = null;
+      currentCandidateDetail = null;
+      currentDetailCid = null;
+      document.getElementById("detailCard").classList.add("hidden");
+      document.getElementById("shortlistBody").innerHTML = "";
+      document.getElementById("exportCsvLink").href = `/api/v1/batches/${currentBatchId}/export.csv`;
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = null;
+      await pollBatch();
+      if (currentBatchId && lastResults?.status !== "completed" && pollTimer === null) {
+        pollTimer = setInterval(pollBatch, 900);
+      }
+    } catch (error) {
+      errEl.textContent = error.message || "Failed to start batch.";
+      document.getElementById("resultsEmpty").textContent = "The shortlist could not be started.";
+      document.getElementById("progressLabel").textContent = "Could not start";
+      runBtn.disabled = false;
+    }
   }
 
   async function pollBatch() {
     if (!currentBatchId) return;
-    const r = await fetch(`/api/v1/batches/${currentBatchId}/results`);
-    if (!r.ok) return;
-    const data = await r.json();
-    lastResults = data;
+    const errEl = document.getElementById("batchError");
+    try {
+      const r = await fetch(`/api/v1/batches/${currentBatchId}/results`);
+      const data = await r.json();
+      if (!r.ok) throw new Error(data?.error?.message || "Could not load shortlist progress.");
+      lastResults = data;
+      errEl.textContent = "";
 
-    const pct = data.total_files ? Math.round((data.completed_files / data.total_files) * 100) : 100;
-    document.getElementById("progressBar").style.width = `${pct}%`;
-    document.getElementById("progressCounts").textContent = `${data.completed_files} / ${data.total_files}`;
-    document.getElementById("progressLabel").textContent =
-      data.status === "completed" ? "Completed" : "Extracting & Scoring...";
+      const pct = data.total_files ? Math.round((data.completed_files / data.total_files) * 100) : 100;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressCounts").textContent = `${data.completed_files} / ${data.total_files}`;
+      document.getElementById("progressLabel").textContent =
+        data.status === "completed" ? "Completed" : "Extracting and scoring...";
 
-    document.getElementById("whatIfPanel").classList.remove("hidden");
-    document.getElementById("resultsSection").classList.remove("hidden");
-    renderShortlist();
-    renderBlocked();
+      document.getElementById("whatIfPanel").classList.remove("hidden");
+      renderShortlist();
+      renderBlocked();
 
-    if (data.status === "completed") {
-      clearInterval(pollTimer);
-      pollTimer = null;
-      document.getElementById("runBtn").disabled = false;
+      if (data.status === "completed") {
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = null;
+        document.getElementById("runBtn").disabled = false;
+      }
+    } catch (error) {
+      errEl.textContent = error.message || "Could not load shortlist progress. Retrying...";
+      document.getElementById("progressLabel").textContent = "Waiting to reconnect...";
     }
   }
 
   function renderShortlist() {
-    if (!lastResults) return;
     const topN = Number(document.getElementById("topNSlider").value);
     document.getElementById("topNVal").textContent = topN;
-    const rows = (lastResults.ranked || []).slice(0, topN);
+    const rows = (lastResults?.ranked || []).slice(0, topN);
     const body = document.getElementById("shortlistBody");
+    const empty = document.getElementById("resultsEmpty");
+    empty.classList.toggle("hidden", rows.length > 0);
+    if (!rows.length) {
+      empty.textContent = !lastResults
+        ? "Your ranked candidates will appear here after you run a shortlist."
+        : lastResults.status === "completed"
+          ? "No candidates could be ranked. Check the blocked lane and per-resume statuses."
+          : "Candidates will appear here as processing completes.";
+    }
     body.innerHTML = rows.map((c) => {
       const tierCls = c.tier === "Strong" ? "badge-strong" : (c.tier === "Possible" ? "badge-possible" : "badge-weak");
       const statusBadge = c.status === "degraded" ? ' <span class="badge badge-degraded">limited extraction</span>' : "";
@@ -649,19 +589,59 @@ Preferred:
         .filter((f) => f.severity === "penalty" || f.severity === "warning")
         .map((f) => `<span class="badge">${escapeHtml(f.id)}</span>`)
         .join(" ");
-      const reasonsHtml = (c.top_reasons || []).map((r) => `<div>• ${escapeHtml(r)}</div>`).join("");
-      const activeCls = c.candidate_id === selectedCid ? "row-active" : "";
+      const reasonsHtml = (c.top_reasons || []).map((r) => `<div>${escapeHtml(r)}</div>`).join("");
+      const active = c.candidate_id === selectedCid;
+      const activeCls = active ? "row-active" : "";
+      const labels = ["Rank", "Candidate", "Score", "Tier", "Top 3 reasons", "Flags"];
+      const cells = [
+        `<td class="mono" data-label="${labels[0]}"><strong>#${c.rank}</strong></td>`,
+        `<td data-label="${labels[1]}"><strong>${escapeHtml(c.display_name)}</strong>${statusBadge}${overBadge}<div class="muted">${escapeHtml(c.filename)}</div></td>`,
+        `<td class="mono" data-label="${labels[2]}"><strong>${c.final_score.toFixed(1)}</strong></td>`,
+        `<td data-label="${labels[3]}"><span class="badge ${tierCls}">${escapeHtml(c.tier)}</span></td>`,
+        `<td class="reason-lines" data-label="${labels[4]}">${reasonsHtml}</td>`,
+        `<td data-label="${labels[5]}">${flagsHtml || '<span class="muted">None</span>'}</td>`,
+      ];
       return `
-        <tr class="row-click ${activeCls}" onclick="openCandidate('${c.candidate_id}')">
-          <td class="mono"><strong>#${c.rank}</strong></td>
-          <td><strong>${escapeHtml(c.display_name)}</strong>${statusBadge}${overBadge}<div class="muted">${escapeHtml(c.filename)}</div></td>
-          <td class="mono"><strong>${c.final_score.toFixed(1)}</strong></td>
-          <td><span class="badge ${tierCls}">${escapeHtml(c.tier)}</span></td>
-          <td style="font-size:12px;">${reasonsHtml}</td>
-          <td>${flagsHtml || '<span class="muted">None</span>'}</td>
+        <tr class="row-click ${activeCls}" tabindex="0" role="button" aria-expanded="${active}" onclick="openCandidate('${c.candidate_id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCandidate('${c.candidate_id}')}">
+          ${cells.join("")}
         </tr>
+        ${active ? renderExpandedCandidate(c) : ""}
       `;
     }).join("");
+  }
+
+  function renderExpandedCandidate(candidate) {
+    const detail = currentCandidateDetail;
+    if (candidateDetailError && currentDetailCid === candidate.candidate_id) {
+      return `<tr class="expanded-row"><td colspan="6"><div class="expanded-content state-error">${escapeHtml(candidateDetailError)}</div></td></tr>`;
+    }
+    if (!detail || currentDetailCid !== candidate.candidate_id) {
+      return '<tr class="expanded-row"><td colspan="6"><div class="expanded-content" aria-live="polite">Loading proof quotes and flags...</div></td></tr>';
+    }
+    const skills = detail.features?.skills || [];
+    const proofHtml = skills.slice(0, 5).map((skill) => {
+      const evidence = skill.evidence?.[0]?.text;
+      return evidence
+        ? `<blockquote class="proof-quote"><strong>${escapeHtml(skill.raw)}</strong> · L${skill.proof_level}<br />“${escapeHtml(evidence)}”</blockquote>`
+        : "";
+    }).filter(Boolean).join("") || '<div class="muted">No proof quotes are attached to the extracted skills.</div>';
+    const flags = detail.features?.flags || [];
+    const flagsHtml = flags.length
+      ? flags.slice(0, 5).map((flag) => `<div class="flag-line"><strong>${escapeHtml(flag.id)}:</strong> ${escapeHtml(flag.message)}${flag.evidence?.[0]?.text ? `<div>“${escapeHtml(flag.evidence[0].text)}”</div>` : ""}</div>`).join("")
+      : '<div class="muted">No flags found.</div>';
+    return `
+      <tr class="expanded-row">
+        <td colspan="6">
+          <div class="expanded-content">
+            <div class="expanded-grid">
+              <div><strong>Evidence found in resume</strong>${proofHtml}</div>
+              <div><strong>Flags</strong>${flagsHtml}</div>
+            </div>
+            <div class="muted" style="margin-top:12px;">Full score breakdown, skill chips, source text, and gaps are shown below.</div>
+          </div>
+        </td>
+      </tr>
+    `;
   }
 
   function renderBlocked() {
@@ -689,22 +669,46 @@ Preferred:
 
   async function overrideCandidate(cid) {
     if (!currentBatchId) return;
-    await fetch(`/api/v1/batches/${currentBatchId}/candidates/${cid}/override`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "unblock" }),
-    });
-    await pollBatch();
-    await openCandidate(cid);
+    try {
+      const r = await fetch(`/api/v1/batches/${currentBatchId}/candidates/${cid}/override`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "unblock" }),
+      });
+      if (!r.ok) {
+        const data = await r.json();
+        throw new Error(data?.error?.message || "Could not override this block.");
+      }
+      await pollBatch();
+      await openCandidate(cid);
+    } catch (error) {
+      document.getElementById("batchError").textContent = error.message || "Could not override this block.";
+    }
   }
 
-  async function openCandidate(cid) {
+  async function openCandidate(cid, refresh = false) {
     if (!currentBatchId) return;
+    if (selectedCid === cid && !refresh) {
+      selectedCid = null;
+      currentCandidateDetail = null;
+      currentDetailCid = null;
+      candidateDetailError = "";
+      document.getElementById("detailCard").classList.add("hidden");
+      renderShortlist();
+      return;
+    }
     selectedCid = cid;
+    currentCandidateDetail = null;
+    currentDetailCid = cid;
+    candidateDetailError = "";
+    document.getElementById("detailCard").classList.add("hidden");
     renderShortlist();
-    const r = await fetch(`/api/v1/batches/${currentBatchId}/candidates/${cid}`);
-    if (!r.ok) return;
-    const d = await r.json();
+    try {
+      const r = await fetch(`/api/v1/batches/${currentBatchId}/candidates/${cid}`);
+      const data = await r.json();
+      if (!r.ok) throw new Error(data?.error?.message || "Could not load candidate details.");
+      const d = data;
+      currentCandidateDetail = d;
 
     document.getElementById("detailCard").classList.remove("hidden");
     document.getElementById("detailTitle").textContent = `${d.display_name} (${d.filename})`;
@@ -749,6 +753,12 @@ Preferred:
 
     currentSourceText = d.source_text || "";
     renderSourceViewer(null);
+      renderShortlist();
+    } catch (error) {
+      candidateDetailError = error.message || "Could not load candidate details.";
+      document.getElementById("batchError").textContent = candidateDetailError;
+      renderShortlist();
+    }
   }
 
   function highlightQuote(skillIdx) {
@@ -789,25 +799,30 @@ Preferred:
     if (!currentBatchId) return;
     clearTimeout(rescoreTimer);
     rescoreTimer = setTimeout(async () => {
-      const r = await fetch(`/api/v1/batches/${currentBatchId}/rescore`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          weights: {
-            skill_fit: Number(document.getElementById("wSkill").value),
-            experience: Number(document.getElementById("wExp").value),
-            oss: Number(document.getElementById("wOss").value),
-          },
-          thresholds: {
-            strong: Number(document.getElementById("tStrong").value),
-            possible: Number(document.getElementById("tPoss").value),
-          },
-        }),
-      });
-      if (r.ok) {
-        lastResults = await r.json();
+      try {
+        const r = await fetch(`/api/v1/batches/${currentBatchId}/rescore`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            weights: {
+              skill_fit: Number(document.getElementById("wSkill").value),
+              experience: Number(document.getElementById("wExp").value),
+              oss: Number(document.getElementById("wOss").value),
+            },
+            thresholds: {
+              strong: Number(document.getElementById("tStrong").value),
+              possible: Number(document.getElementById("tPoss").value),
+            },
+          }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data?.error?.message || "Could not rescore candidates.");
+        lastResults = data;
+        document.getElementById("batchError").textContent = "";
         renderShortlist();
-        if (selectedCid) openCandidate(selectedCid);
+        if (selectedCid) openCandidate(selectedCid, true);
+      } catch (error) {
+        document.getElementById("batchError").textContent = error.message || "Could not rescore candidates.";
       }
     }, 120);
   }
