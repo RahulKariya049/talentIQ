@@ -1,0 +1,34 @@
+{
+  "skills_listed": [
+    {"text": "Python", "quote": "Python, SQL, Docker, PostgreSQL, Linux"},
+    {"text": "SQL", "quote": "Python, SQL, Docker, PostgreSQL, Linux"},
+    {"text": "Docker", "quote": "Python, SQL, Docker, PostgreSQL, Linux"},
+    {"text": "PostgreSQL", "quote": "Python, SQL, Docker, PostgreSQL, Linux"},
+    {"text": "Linux", "quote": "Python, SQL, Docker, PostgreSQL, Linux"}
+  ],
+  "roles": [
+    {
+      "company": "Northstar Labs",
+      "title": "Data Engineer",
+      "start": "2021-06",
+      "end": "present",
+      "employment_type": "full_time",
+      "header_quote": "Northstar Labs - Data Engineer (2021-06 to present)",
+      "bullets": [
+        {
+          "quote": "- Built ETL pipelines using Python, SQL, and Docker.",
+          "tools": ["Python", "SQL", "Docker"]
+        },
+        {
+          "quote": "- Automated CI/CD checks with GitHub Actions.",
+          "tools": ["GitHub Actions"]
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [],
+  "certifications": [],
+  "open_source": [],
+  "links": []
+}

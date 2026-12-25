@@ -14,13 +14,18 @@ ENV/
 
 # Runtime data & uploads
 uploads/
+cache/
 *.db
 *.sqlite
 *.sqlite3
+
+# Caches
+.pytest_cache/
+.ruff_cache/
 
 # OS / Editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-EXPLANATION.md
+AGENTS.md

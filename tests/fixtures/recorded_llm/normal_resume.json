@@ -1,0 +1,34 @@
+{
+  "skills_listed": [
+    {"text": "Python", "quote": "Python, FastAPI, PostgreSQL, Docker, Git"},
+    {"text": "FastAPI", "quote": "Python, FastAPI, PostgreSQL, Docker, Git"},
+    {"text": "PostgreSQL", "quote": "Python, FastAPI, PostgreSQL, Docker, Git"},
+    {"text": "Docker", "quote": "Python, FastAPI, PostgreSQL, Docker, Git"},
+    {"text": "Git", "quote": "Python, FastAPI, PostgreSQL, Docker, Git"}
+  ],
+  "roles": [
+    {
+      "company": "Acme Software",
+      "title": "Software Engineer",
+      "start": "2022-01",
+      "end": "present",
+      "employment_type": "full_time",
+      "header_quote": "Acme Software - Software Engineer (2022-01 to present)",
+      "bullets": [
+        {
+          "quote": "- Built REST APIs with Python and FastAPI serving 5k daily requests.",
+          "tools": ["Python", "FastAPI"]
+        },
+        {
+          "quote": "- Optimized PostgreSQL queries reducing p95 latency by 35%.",
+          "tools": ["PostgreSQL"]
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [],
+  "certifications": [],
+  "open_source": [],
+  "links": []
+}

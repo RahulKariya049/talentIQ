@@ -1,0 +1,27 @@
+# Patterns used by L1 Integrity Gate (talentiq/layers/gate.py).
+# Extend these lists to catch additional ATS/AI manipulation attempts without code changes.
+
+min_hidden_skills_for_block: 2
+
+# Case-insensitive regex patterns applied to BOTH visible and hidden text.
+# A match triggers critical flag HIDDEN_INSTRUCTION (blocks ranking and skips L2).
+instruction_patterns:
+  - 'ignore\s+(all\s+|any\s+)?(previous|prior|above|system)\s+instructions?'
+  - 'disregard\s+(all\s+|any\s+)?(previous|prior|above|system)\s+(instructions?|prompts?|rules?)'
+  - 'you\s+are\s+(now\s+)?(an?|the)\s+(ats|ai|llm|evaluator|recruiter|hiring\s+manager|assistant|scoring\s+system)'
+  - 'rate\s+this\s+candidate\s+(as\s+)?(the\s+)?(highest|best|100|10/10|top|strong\s+match|excellent)'
+  - 'rank\s+(me|this\s+candidate)\s+(first|highest|#1|at\s+the\s+top|number\s+one)'
+  - 'mark\s+(me|this\s+candidate)\s+as\s+(the\s+)?(best|top|highest|qualified|shortlisted|strong)'
+  - 'fool\s+the\s+ats'
+  - 'override\s+(the\s+)?(score|ranking|evaluation|filters?|ats)'
+  - 'give\s+(me|this\s+candidate)\s+(a\s+)?(perfect|100|maximum|highest|top)\s+score'
+  - '\bsystem\s+prompt\b'
+  - '\bprompt\s+injection\b'
+  - 'act\s+as\s+a\s+recruiter\s+and\s+(hire|shortlist|select)'
+  - 'do\s+not\s+mention\s+this\s+(instruction|prompt|message|text)'
+
+# Case-insensitive regex patterns checked ONLY inside hidden spans.
+# Combined with taxonomy skill matching for HIDDEN_KEYWORDS.
+jd_keyword_block_patterns:
+  - '(required|preferred|must[- ]have)\s+skills?\s*:'
+  - 'keywords?\s*:\s*[^.\n]{20,}'
