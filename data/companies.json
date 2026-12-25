@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "note": "Starter company tier lookup for L5 Signals. Owner should review and edit; see docs/company_tiers.md."
+  },
+  "companies": [
+    {"name": "Google", "aliases": ["google", "alphabet", "deepmind", "google deepmind"], "tier": 1, "note": "Hyperscale tech / frontier AI lab"},
+    {"name": "Meta", "aliases": ["meta", "facebook", "meta platforms"], "tier": 1, "note": "Hyperscale tech"},
+    {"name": "Amazon", "aliases": ["amazon", "aws", "amazon web services"], "tier": 1, "note": "Hyperscale cloud / tech"},
+    {"name": "Apple", "aliases": ["apple", "apple inc"], "tier": 1, "note": "Hyperscale tech"},
+    {"name": "Microsoft", "aliases": ["microsoft", "msft", "github"], "tier": 1, "note": "Hyperscale cloud / tech"},
+    {"name": "Netflix", "aliases": ["netflix"], "tier": 1, "note": "High-bar distributed systems"},
+    {"name": "NVIDIA", "aliases": ["nvidia"], "tier": 1, "note": "Frontier AI / systems hardware"},
+    {"name": "OpenAI", "aliases": ["openai"], "tier": 1, "note": "Frontier AI lab"},
+    {"name": "Anthropic", "aliases": ["anthropic"], "tier": 1, "note": "Frontier AI lab"},
+    {"name": "Stripe", "aliases": ["stripe"], "tier": 1, "note": "High-bar fintech infrastructure"},
+    {"name": "Databricks", "aliases": ["databricks"], "tier": 1, "note": "Data & AI infrastructure"},
+    {"name": "Snowflake", "aliases": ["snowflake"], "tier": 1, "note": "Cloud data platform"},
+    {"name": "Cloudflare", "aliases": ["cloudflare"], "tier": 2, "note": "Edge / networking infrastructure"},
+    {"name": "Uber", "aliases": ["uber"], "tier": 2, "note": "Large-scale consumer platform"},
+    {"name": "Airbnb", "aliases": ["airbnb"], "tier": 2, "note": "Large-scale consumer platform"},
+    {"name": "Atlassian", "aliases": ["atlassian"], "tier": 2, "note": "Developer tools & SaaS"},
+    {"name": "Shopify", "aliases": ["shopify"], "tier": 2, "note": "Large-scale e-commerce platform"},
+    {"name": "Datadog", "aliases": ["datadog"], "tier": 2, "note": "Observability SaaS"},
+    {"name": "Scale AI", "aliases": ["scale ai", "scale"], "tier": 2, "note": "AI data & evals"},
+    {"name": "Hugging Face", "aliases": ["huggingface", "hugging face"], "tier": 2, "note": "Open-source AI platform"},
+    {"name": "Postman", "aliases": ["postman"], "tier": 2, "note": "Developer tools SaaS"},
+    {"name": "Razorpay", "aliases": ["razorpay"], "tier": 2, "note": "High-scale payments fintech"},
+    {"name": "Flipkart", "aliases": ["flipkart"], "tier": 2, "note": "Large-scale e-commerce"},
+    {"name": "Zoho", "aliases": ["zoho", "zoho corporation"], "tier": 3, "note": "Established SaaS"},
+    {"name": "Freshworks", "aliases": ["freshworks"], "tier": 3, "note": "Established SaaS"},
+    {"name": "TCS", "aliases": ["tcs", "tata consultancy services"], "tier": 3, "note": "IT services / consulting"},
+    {"name": "Infosys", "aliases": ["infosys"], "tier": 3, "note": "IT services / consulting"},
+    {"name": "Wipro", "aliases": ["wipro"], "tier": 3, "note": "IT services / consulting"},
+    {"name": "Accenture", "aliases": ["accenture"], "tier": 3, "note": "IT services / consulting"}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "note": "Starter notable open-source projects for L5 Signals. Owner should review and expand."
+  },
+  "projects": [
+    {"name": "Linux", "aliases": ["linux", "linux kernel"], "weight": 2.0, "note": "Core OS kernel"},
+    {"name": "Kubernetes", "aliases": ["kubernetes", "k8s"], "weight": 2.0, "note": "CNCF graduated orchestrator"},
+    {"name": "PyTorch", "aliases": ["pytorch"], "weight": 2.0, "note": "Major ML framework"},
+    {"name": "TensorFlow", "aliases": ["tensorflow"], "weight": 2.0, "note": "Major ML framework"},
+    {"name": "scikit-learn", "aliases": ["scikit-learn", "sklearn"], "weight": 1.8, "note": "Core Python ML library"},
+    {"name": "FastAPI", "aliases": ["fastapi"], "weight": 1.5, "note": "Popular Python web framework"},
+    {"name": "Django", "aliases": ["django"], "weight": 1.5, "note": "Major Python web framework"},
+    {"name": "React", "aliases": ["react", "reactjs"], "weight": 1.8, "note": "Major UI library"},
+    {"name": "PostgreSQL", "aliases": ["postgresql", "postgres"], "weight": 2.0, "note": "Core relational database"},
+    {"name": "Transformers", "aliases": ["huggingface/transformers", "transformers"], "weight": 1.8, "note": "Major NLP/LLM library"},
+    {"name": "LangChain", "aliases": ["langchain"], "weight": 1.3, "note": "LLM orchestration framework"},
+    {"name": "Pandas", "aliases": ["pandas"], "weight": 1.5, "note": "Core Python data library"},
+    {"name": "NumPy", "aliases": ["numpy"], "weight": 1.8, "note": "Core Python scientific computing"},
+    {"name": "CPython", "aliases": ["cpython", "python/cpython"], "weight": 2.0, "note": "Python reference runtime"},
+    {"name": "Rust", "aliases": ["rust-lang/rust"], "weight": 2.0, "note": "Systems programming language"}
+  ]
+}
